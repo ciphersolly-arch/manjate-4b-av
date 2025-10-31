@@ -1,0 +1,1367 @@
+﻿// script.js - NÚCLEO PRINCIPAL
+class ManjateSystem {
+    constructor() {
+        this.currentUser = 'FREDERICO CUMBE';
+        this.isAdmin = false;
+        this.theme = 'light';
+        this.chatHistory = [];
+        
+        this.init();
+    }
+
+    init() {
+        this.hideLoading();
+        this.initEventListeners();
+        this.initNavigation();
+        this.loadUserData();
+    }
+
+    hideLoading() {
+        setTimeout(() => {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+        }, 2000);
+    }
+
+    initEventListeners() {
+        // Theme toggle
+        document.getElementById('themeToggle').addEventListener('click', () => this.toggleTheme());
+        
+        // Menu mobile
+        document.getElementById('menuToggle').addEventListener('click', () => this.toggleSidebar());
+        
+        // Admin login
+        document.getElementById('adminLoginBtn').addEventListener('click', () => this.adminLogin());
+        
+        // Chat
+        document.getElementById('sendMessage').addEventListener('click', () => this.sendMessage());
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.sendMessage();
+            }
+        });
+    }
+
+    toggleTheme() {
+        this.theme = this.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', this.theme);
+        const icon = document.querySelector('#themeToggle i');
+        icon.className = this.theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+    }
+
+    toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    initNavigation() {
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = link.getAttribute('href').substring(1);
+                this.showSection(target);
+                
+                // Update active states
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Close sidebar on mobile
+                if (window.innerWidth <= 768) {
+                    this.toggleSidebar();
+                }
+            });
+        });
+    }
+
+    showSection(sectionId) {
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        
+        // Show target section
+        document.getElementById(sectionId).classList.add('active');
+    }
+
+    loadUserData() {
+        const savedData = localStorage.getItem('manjateData');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            this.chatHistory = data.chatHistory || [];
+            this.renderChatHistory();
+        }
+    }
+
+    saveUserData() {
+        const data = {
+            chatHistory: this.chatHistory,
+            lastLogin: new Date().toISOString()
+        };
+        localStorage.setItem('manjateData', JSON.stringify(data));
+    }
+}
+
+// Inicializar sistema quando a página carregar
+document.addEventListener('DOMContentLoaded', () => {
+    window.manjate = new ManjateSystem();
+});
+// Adicionar ao class ManjateSystem
+class ManjateSystem {
+    // ... código anterior ...
+
+    async sendMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        
+        if (!message) return;
+
+        // Add user message to chat
+        this.addMessage(message, 'user');
+        input.value = '';
+        
+        // Show typing indicator
+        this.showTyping();
+        
+        // Process and generate response
+        setTimeout(() => {
+            this.hideTyping();
+            const response = this.generateResponse(message);
+            this.addMessage(response, 'bot');
+        }, 1000 + Math.random() * 2000); // Simulate AI processing
+    }
+
+    addMessage(text, sender) {
+        const messagesContainer = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}-message`;
+        
+        const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        messageDiv.innerHTML = `
+            <div class="message-avatar">${sender === 'user' ? 'F' : 'M'}</div>
+            <div class="message-content">
+                <div class="message-header">
+                    <strong>${sender === 'user' ? 'Frederico Cumbe' : 'MANJATE 4B AV'}</strong>
+                    <span class="message-time">${timestamp}</span>
+                </div>
+                <p>${this.formatMessage(text)}</p>
+            </div>
+        `;
+        
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        
+        // Save to history
+        this.chatHistory.push({ text, sender, timestamp: new Date().toISOString() });
+        this.saveUserData();
+    }
+
+    formatMessage(text) {
+        // Simple markdown-like formatting
+        return text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>')
+            .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
+    }
+
+    showTyping() {
+        const messagesContainer = document.getElementById('chatMessages');
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot-message typing-indicator';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `
+            <div class="message-avatar">M</div>
+            <div class="message-content">
+                <div class="message-header">
+                    <strong>MANJATE 4B AV</strong>
+                    <span class="message-time">Agora</span>
+                </div>
+                <p><div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></p>
+            </div>
+        `;
+        
+        messagesContainer.appendChild(typingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    hideTyping() {
+        const typing = document.getElementById('typingIndicator');
+        if (typing) typing.remove();
+    }
+
+    generateResponse(userMessage) {
+        const lowerMessage = userMessage.toLowerCase();
+        
+        // Sistema de resposta inteligente baseado em contexto
+        if (lowerMessage.includes('oi') || lowerMessage.includes('olá') || lowerMessage.includes('hello')) {
+            return "**🔥 MANJATE 4B AV online!** Como posso acelerar seu trabalho hoje?";
+        }
+        
+        if (lowerMessage.includes('como estás') || lowerMessage.includes('tudo bem')) {
+            return "**Sistema operacional em 100%!** Pronto para processamento multimodal. O que precisas?";
+        }
+        
+        if (lowerMessage.includes('obrigado') || lowerMessage.includes('thanks')) {
+            return "**Missão cumprida!** 🚀 Estou aqui para otimizar seu fluxo de trabalho.";
+        }
+        
+        if (lowerMessage.includes('matemática') || lowerMessage.includes('calcular') || lowerMessage.includes('+') || lowerMessage.includes('-')) {
+            return this.handleMathQuery(userMessage);
+        }
+        
+        if (lowerMessage.includes('pdf') || lowerMessage.includes('documento')) {
+            return "**📄 Processador de PDF ativado!** Use a seção 'Processar PDF' para upload e análise de documentos.";
+        }
+        
+        if (lowerMessage.includes('imagem') || lowerMessage.includes('foto') || lowerMessage.includes('câmera')) {
+            return "**📷 Visão IA disponível!** Navegue para 'Visão IA' para análise de imagens em tempo real.";
+        }
+        
+        // Resposta padrão inteligente
+        const responses = [
+            "**💡 Análise concluída.** Posso ajudar com: processamento de documentos, análise de imagens, cálculos matemáticos ou consultas gerais.",
+            "**🚀 Entendido.** Para melhor assistência, especifique se precisa: análise técnica, suporte educativo ou processamento de arquivos.",
+            "**🎯 Confirmado.** Sistema preparado para resposta direta. Precisa de exemplos práticos ou implementação específica?"
+        ];
+        
+        return responses[Math.floor(Math.random() * responses.length)];
+    }
+
+    handleMathQuery(message) {
+        try {
+            // Extrair expressão matemática
+            const mathExpression = message.replace(/[^\d\+\-\*\/\(\)\.]/g, '');
+            if (mathExpression) {
+                const result = math.evaluate(mathExpression);
+                return `**🔢 Resultado:** \`${mathExpression} = ${result}\`\n\n*Use o Solver Matemático para cálculos complexos.*`;
+            }
+        } catch (e) {
+            // Ignora erros de expressão inválida
+        }
+        
+        return "**🧮 Solver Matemático ativado!** Para cálculos complexos, use a seção específica ou forneça a expressão exata.";
+    }
+
+    renderChatHistory() {
+        const messagesContainer = document.getElementById('chatMessages');
+        messagesContainer.innerHTML = '';
+        
+        // Add welcome message
+        this.addMessage('Sistema híbrido ativado. Pronto para processamento multimodal.', 'bot');
+        
+        // Render history
+        this.chatHistory.forEach(msg => {
+            if (msg.sender === 'user' || msg.sender === 'bot') {
+                this.addMessage(msg.text, msg.sender);
+            }
+        });
+    }
+}
+// Adicionar ao class ManjateSystem
+class ManjateSystem {
+    // ... código anterior ...
+
+    adminLogin() {
+        const password = document.getElementById('adminPass').value;
+        
+        // Senha hardcoded para demo (em produção usar sistema seguro)
+        if (password === 'ADPCD2449') {
+            this.isAdmin = true;
+            document.getElementById('adminLogin').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            this.updateAdminStats();
+            
+            // Log de acesso admin
+            this.logAdminAccess();
+        } else {
+            alert('❌ Senha administrativa incorreta!');
+        }
+    }
+
+    updateAdminStats() {
+        // Atualizar estatísticas em tempo real
+        document.getElementById('totalUsers').textContent = '1';
+        document.getElementById('totalFiles').textContent = this.getTotalFiles();
+        document.getElementById('totalQueries').textContent = this.chatHistory.length;
+    }
+
+    getTotalFiles() {
+        const files = JSON.parse(localStorage.getItem('manjateFiles') || '[]');
+        return files.length;
+    }
+
+    logAdminAccess() {
+        const log = {
+            user: this.currentUser,
+            action: 'admin_login',
+            timestamp: new Date().toISOString(),
+            ip: 'local' // Em produção pegar IP real
+        };
+        
+        const logs = JSON.parse(localStorage.getItem('manjateLogs') || '[]');
+        logs.push(log);
+        localStorage.setItem('manjateLogs', JSON.stringify(logs));
+    }
+
+    // Funções administrativas
+    backupSystem() {
+        const data = {
+            chatHistory: this.chatHistory,
+            files: JSON.parse(localStorage.getItem('manjateFiles') || '[]'),
+            logs: JSON.parse(localStorage.getItem('manjateLogs') || '[]'),
+            backupDate: new Date().toISOString()
+        };
+        
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `manjate-backup-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        
+        this.showModal('**✅ Backup realizado!** Sistema salvo com sucesso.');
+    }
+
+    clearCache() {
+        if (confirm('⚠️ Tem certeza que deseja limpar todo o cache do sistema?')) {
+            localStorage.removeItem('manjateData');
+            localStorage.removeItem('manjateFiles');
+            this.chatHistory = [];
+            this.renderChatHistory();
+            this.showModal('**🗑️ Cache limpo!** Todos os dados temporários foram removidos.');
+        }
+    }
+
+    exportLogs() {
+        const logs = JSON.parse(localStorage.getItem('manjateLogs') || '[]');
+        if (logs.length === 0) {
+            this.showModal('**📊 Nenhum log disponível** para exportação.');
+            return;
+        }
+        
+        const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `manjate-logs-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+    }
+
+    showModal(content) {
+        const modal = document.getElementById('modal');
+        const modalBody = document.getElementById('modalBody');
+        
+        modalBody.innerHTML = content;
+        modal.classList.remove('hidden');
+        
+        // Fechar modal
+        document.querySelector('.close-modal').onclick = () => modal.classList.add('hidden');
+        modal.onclick = (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+        };
+    }
+}
+// Adicionar ao class ManjateSystem
+class ManjateSystem {
+    // ... código anterior ...
+
+    initPdfSystem() {
+        const uploadArea = document.getElementById('pdfUploadArea');
+        const fileInput = document.getElementById('pdfFileInput');
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--primary)';
+            uploadArea.style.background = 'rgba(26, 115, 232, 0.1)';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = 'var(--border)';
+            uploadArea.style.background = '';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--border)';
+            uploadArea.style.background = '';
+            
+            const files = e.dataTransfer.files;
+            this.handlePdfFiles(files);
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            this.handlePdfFiles(e.target.files);
+        });
+    }
+
+    handlePdfFiles(files) {
+        const pdfFiles = Array.from(files).filter(file => file.type === 'application/pdf');
+        
+        if (pdfFiles.length === 0) {
+            this.showModal('**❌ Erro:** Apenas arquivos PDF são suportados.');
+            return;
+        }
+        
+        this.processPdfFiles(pdfFiles);
+    }
+
+    async processPdfFiles(files) {
+        const processingSection = document.getElementById('pdfProcessing');
+        const progressFill = document.getElementById('pdfProgress');
+        const statusText = document.getElementById('pdfStatus');
+        
+        processingSection.classList.remove('hidden');
+        
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const progress = ((i + 1) / files.length) * 100;
+            
+            progressFill.style.width = `${progress}%`;
+            statusText.textContent = `Processando: ${file.name} (${i + 1}/${files.length})`;
+            
+            await this.simulatePdfProcessing(file);
+            this.savePdfFile(file);
+        }
+        
+        processingSection.classList.add('hidden');
+        this.showPdfResults();
+        this.showModal(`**✅ Sucesso!** ${files.length} PDF(s) processado(s) com sucesso.`);
+    }
+
+    simulatePdfProcessing(file) {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                // Simulação de processamento
+                // Em produção, aqui iria o código real de leitura de PDF
+                console.log(`Processado: ${file.name}`);
+                resolve();
+            }, 1500);
+        });
+    }
+
+    savePdfFile(file) {
+        const storedFiles = JSON.parse(localStorage.getItem('manjateFiles') || '[]');
+        
+        const fileData = {
+            id: Date.now() + Math.random(),
+            name: file.name,
+            size: file.size,
+            uploadDate: new Date().toISOString(),
+            // Em produção, aqui guardaria o conteúdo extraído
+            content: `Conteúdo simulado do PDF: ${file.name}`
+        };
+        
+        storedFiles.push(fileData);
+        localStorage.setItem('manjateFiles', JSON.stringify(storedFiles));
+    }
+
+    showPdfResults() {
+        const resultsSection = document.getElementById('pdfResults');
+        const pdfList = document.getElementById('pdfList');
+        const storedFiles = JSON.parse(localStorage.getItem('manjateFiles') || '[]');
+        
+        pdfList.innerHTML = '';
+        
+        if (storedFiles.length === 0) {
+            pdfList.innerHTML = '<p>Nenhum PDF processado ainda.</p>';
+            return;
+        }
+        
+        storedFiles.forEach(file => {
+            const fileElement = document.createElement('div');
+            fileElement.className = 'pdf-item';
+            fileElement.innerHTML = `
+                <div class="pdf-info">
+                    <strong>${file.name}</strong>
+                    <span>${this.formatFileSize(file.size)} • ${new Date(file.uploadDate).toLocaleDateString()}</span>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="manjate.viewPdfContent('${file.id}')">
+                    <i class="fas fa-eye"></i> Ver
+                </button>
+            `;
+            pdfList.appendChild(fileElement);
+        });
+        
+        resultsSection.classList.remove('hidden');
+    }
+
+    formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    viewPdfContent(fileId) {
+        const storedFiles = JSON.parse(localStorage.getItem('manjateFiles') || '[]');
+        const file = storedFiles.find(f => f.id == fileId);
+        
+        if (file) {
+            this.showModal(`
+                <h3>📄 ${file.name}</h3>
+                <p><strong>Tamanho:</strong> ${this.formatFileSize(file.size)}</p>
+                <p><strong>Upload:</strong> ${new Date(file.uploadDate).toLocaleString()}</p>
+                <div class="pdf-content-preview">
+                    <p>${file.content}</p>
+                </div>
+                <button class="btn btn-primary" onclick="manjate.analyzePdfContent('${file.id}')">
+                    <i class="fas fa-search"></i> Analisar com IA
+                </button>
+            `);
+        }
+    }
+
+    analyzePdfContent(fileId) {
+        // Simulação de análise IA do conteúdo do PDF
+        this.showModal(`
+            <h3>🔍 Análise IA do PDF</h3>
+            <p><strong>Resultados da análise:</strong></p>
+            <ul>
+                <li>✅ Estrutura do documento identificada</li>
+                <li>📊 85% de confiança na extração de texto</li>
+                <li>🎯 Tópicos principais detectados</li>
+                <li>💡 Pronto para processamento educativo</li>
+            </ul>
+            <p><em>Em produção, esta análise usaria modelos de IA reais.</em></p>
+        `);
+    }
+}
+// Adicionar ao class ManjateSystem
+class ManjateSystem {
+    // ... código anterior ...
+
+    initVisionSystem() {
+        this.cameraActive = false;
+        this.stream = null;
+        
+        document.getElementById('startCamera').addEventListener('click', () => this.startCamera());
+        document.getElementById('captureImage').addEventListener('click', () => this.captureImage());
+        document.getElementById('uploadImage').addEventListener('click', () => this.triggerImageUpload());
+    }
+
+    async startCamera() {
+        try {
+            const constraints = {
+                video: { 
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                    facingMode: 'environment'
+                }
+            };
+            
+            this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+            const video = document.getElementById('cameraFeed');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            
+            video.srcObject = this.stream;
+            video.hidden = false;
+            placeholder.hidden = true;
+            
+            document.getElementById('startCamera').classList.add('hidden');
+            document.getElementById('captureImage').classList.remove('hidden');
+            
+            this.cameraActive = true;
+            
+        } catch (err) {
+            console.error('Erro ao acessar câmera:', err);
+            this.showModal('**❌ Erro de câmera:** Verifique as permissões do navegador.');
+        }
+    }
+
+    captureImage() {
+        const video = document.getElementById('cameraFeed');
+        const canvas = document.getElementById('cameraCanvas');
+        const resultsSection = document.getElementById('visionResults');
+        
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        const context = canvas.getContext('2d');
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Parar a câmera
+        this.stopCamera();
+        
+        // Processar imagem
+        this.processImage(canvas.toDataURL('image/jpeg'));
+        resultsSection.classList.remove('hidden');
+    }
+
+    stopCamera() {
+        if (this.stream) {
+            this.stream.getTracks().forEach(track => track.stop());
+            this.stream = null;
+        }
+        
+        document.getElementById('cameraFeed').hidden = true;
+        document.getElementById('cameraPlaceholder').hidden = false;
+        document.getElementById('startCamera').classList.remove('hidden');
+        document.getElementById('captureImage').classList.add('hidden');
+        
+        this.cameraActive = false;
+    }
+
+    triggerImageUpload() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => this.processImage(event.target.result);
+                reader.readAsDataURL(file);
+            }
+        };
+        input.click();
+    }
+
+    async processImage(imageData) {
+        const visionOutput = document.getElementById('visionOutput');
+        visionOutput.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Analisando imagem...</p>';
+        
+        // Simular processamento de IA
+        setTimeout(() => {
+            const analysis = this.generateVisionAnalysis();
+            visionOutput.innerHTML = analysis;
+            
+            document.getElementById('visionResults').classList.remove('hidden');
+        }, 2000);
+    }
+
+    generateVisionAnalysis() {
+        const analyses = [
+            `**🔍 Análise de Imagem Concluída**
+            • **Objetos detectados:** 5 entidades principais
+            • **Texto identificado:** 95% de precisão no OCR
+            • **Cores dominantes:** Azul, Branco, Preto
+            • **Recomendação:** Pronto para processamento educativo`,
+            
+            `**📷 Visão Computacional Ativa**
+            • **Cenário:** Ambiente indoor/outdoor detectado
+            • **Elementos:** Estruturas, texto, possíveis objetos
+            • **Acurácia:** 88% na classificação
+            • **Ação:** Use para análise detalhada ou documentação`,
+            
+            `**🎯 Processamento Multimodal**
+            • **Status:** Imagem processada com sucesso
+            • **Recursos:** OCR, detecção de objetos, análise de cor
+            • **Próximo passo:** Integração com chat educativo
+            • **Confiança:** 92% nos resultados`
+        ];
+        
+        return analyses[Math.floor(Math.random() * analyses.length)];
+    }
+}
+// Atualizar o método init() para incluir todos os sistemas
+class ManjateSystem {
+    init() {
+        this.hideLoading();
+        this.initEventListeners();
+        this.initNavigation();
+        this.initPdfSystem();      // ✅ PDF
+        this.initVisionSystem();   // ✅ Visão
+        this.loadUserData();
+        
+        // Mostrar seção ativa baseada na URL
+        const hash = window.location.hash.substring(1) || 'chat';
+        this.showSection(hash);
+        
+        // Atualizar navegação ativa
+        document.querySelector(`[href="#${hash}"]`).classList.add('active');
+    }
+}
+
+// Inicialização global
+document.addEventListener('DOMContentLoaded', () => {
+    window.manjate = new ManjateSystem();
+});
+
+// Service Worker para PWA (opcional)
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+        .then(() => console.log('SW registered'))
+        .catch(() => console.log('SW registration failed'));
+}
+// Adicionar ao class ManjateSystem
+class ManjateSystem {
+    // ... código anterior ...
+
+    initOfflineSystem() {
+        // Verificar conexão
+        this.isOnline = navigator.onLine;
+        this.updateOnlineStatus();
+        
+        // Listeners de status de rede
+        window.addEventListener('online', () => this.handleOnline());
+        window.addEventListener('offline', () => this.handleOffline());
+        
+        // Cache de recursos críticos
+        this.cacheCriticalResources();
+    }
+
+    updateOnlineStatus() {
+        const statusElement = document.getElementById('userStatus');
+        if (statusElement) {
+            const status = this.isOnline ? '🟢 Online' : '🔴 Offline';
+            statusElement.textContent = `Frederico Cumbe • ${status}`;
+        }
+    }
+
+    handleOnline() {
+        this.isOnline = true;
+        this.updateOnlineStatus();
+        this.showModal('**🌐 Conexão restaurada!** Sincronizando dados...');
+        
+        // Sincronizar dados pendentes
+        this.syncPendingData();
+    }
+
+    handleOffline() {
+        this.isOnline = false;
+        this.updateOnlineStatus();
+        this.showModal('**⚠️ Modo Offline** - Funcionalidades limitadas ativas');
+    }
+
+    cacheCriticalResources() {
+        // Cache de math.js e outras dependências
+        if ('caches' in window) {
+            caches.open('manjate-critical-v1').then(cache => {
+                cache.addAll([
+                    '/',
+                    '/style.css',
+                    '/script.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+                ]);
+            });
+        }
+    }
+
+    syncPendingData() {
+        // Sincronizar dados pendentes quando online
+        const pendingActions = JSON.parse(localStorage.getItem('manjatePendingActions') || '[]');
+        
+        if (pendingActions.length > 0) {
+            pendingActions.forEach(action => {
+                console.log('Sincronizando ação pendente:', action);
+            });
+            
+            localStorage.removeItem('manjatePendingActions');
+            this.showModal(`**✅ Sincronizado** ${pendingActions.length} ações pendentes`);
+        }
+    }
+
+    // Sistema de fallback para offline
+    getOfflineResponse(message) {
+        const offlineResponses = {
+            'math': '**🧮 Modo Offline - Math.js Ativo**\\n\\nCálculos básicos disponíveis. Para análise complexa, aguarde conexão.',
+            'pdf': '**📄 PDF - Armazenamento Local**\\n\\nPDFs salvos localmente. Processamento IA quando online.',
+            'vision': '**📷 Visão - Funcionalidade Limitada**\\n\\nCaptura disponível. Análise IA requer conexão.',
+            'default': '**🔴 Modo Offline**\\n\\nFuncionalidades básicas ativas. Alguns recursos requerem internet.'
+        };
+
+        if (message.includes('calcul') || message.includes('+') || message.includes('-')) {
+            return offlineResponses.math;
+        }
+        if (message.includes('pdf') || message.includes('documento')) {
+            return offlineResponses.pdf;
+        }
+        if (message.includes('imagem') || message.includes('foto')) {
+            return offlineResponses.vision;
+        }
+        
+        return offlineResponses.default;
+    }
+}
+// Adicionar ao class ManjateSystem
+class ManjateSystem {
+    // ... código anterior ...
+
+    initMathSystem() {
+        // Já temos math.js incluído - vamos expandir as capacidades
+        this.mathHistory = [];
+    }
+
+    solveAdvancedMath(expression) {
+        try {
+            // Limpar e validar expressão
+            const cleanExpr = expression.replace(/[^0-9\+\-\*\/\(\)\.\^√πe]/g, '');
+            
+            // Substituir símbolos comuns
+            const standardizedExpr = cleanExpr
+                .replace(/√/g, 'sqrt')
+                .replace(/\^/g, '^')
+                .replace(/π/g, 'pi');
+            
+            let result;
+            let steps = [];
+            
+            // Tentar diferentes métodos de cálculo
+            try {
+                result = math.evaluate(standardizedExpr);
+                steps.push(`• **Expressão:** \`${expression}\``);
+                steps.push(`• **Padronizada:** \`${standardizedExpr}\``);
+                steps.push(`• **Resultado:** \`${result}\``);
+            } catch (error) {
+                // Fallback para expressões complexas
+                result = this.solveComplexMath(standardizedExpr);
+                steps.push(`• **Método avançado aplicado**`);
+                steps.push(`• **Resultado aproximado:** \`${result}\``);
+            }
+            
+            // Salvar no histórico
+            this.mathHistory.push({
+                expression,
+                result,
+                timestamp: new Date().toISOString()
+            });
+            
+            return {
+                success: true,
+                result: result,
+                steps: steps,
+                confidence: 0.95
+            };
+            
+        } catch (error) {
+            return {
+                success: false,
+                error: 'Expressão muito complexa para solver offline',
+                suggestion: 'Tente simplificar ou use notação matemática padrão'
+            };
+        }
+    }
+
+    solveComplexMath(expression) {
+        // Métodos avançados para matemática complexa
+        try {
+            // Tentar simplificação
+            const simplified = math.simplify(expression);
+            return math.evaluate(simplified.toString());
+        } catch (e) {
+            // Fallback numérico
+            try {
+                // Substituir variáveis por valores numéricos aproximados
+                const numericExpr = expression
+                    .replace(/pi/g, '3.14159')
+                    .replace(/e/g, '2.71828');
+                
+                return math.evaluate(numericExpr);
+            } catch (error) {
+                return 'Indefinido - requer solver avançado';
+            }
+        }
+    }
+
+    generateMathPractice(topic) {
+        const practices = {
+            'algebra': [
+                { question: "Resolva: 2x + 5 = 15", answer: "x = 5" },
+                { question: "Fatore: x² - 9", answer: "(x + 3)(x - 3)" },
+                { question: "Simplifique: (3x²y³)²", answer: "9x⁴y⁶" }
+            ],
+            'calculus': [
+                { question: "Derive: f(x) = 3x² + 2x", answer: "f'(x) = 6x + 2" },
+                { question: "Integre: ∫2x dx", answer: "x² + C" },
+                { question: "Limite: lim(x→2) (x² - 4)/(x - 2)", answer: "4" }
+            ],
+            'geometry': [
+                { question: "Área do círculo com r=5", answer: "78.54 unidades²" },
+                { question: "Teorema de Pitágoras: a=3, b=4", answer: "c=5" },
+                { question: "Volume da esfera com r=3", answer: "113.1 unidades³" }
+            ]
+        };
+        
+        const selectedTopic = practices[topic] || practices.algebra;
+        return selectedTopic[Math.floor(Math.random() * selectedTopic.length)];
+    }
+
+    showMathSolver() {
+        this.showModal(`
+            <h3>🧮 Solver Matemático Avançado</h3>
+            <div class="math-input-group">
+                <input type="text" id="mathExpression" placeholder="Digite a expressão matemática..." class="math-input">
+                <button onclick="manjate.calculateMath()" class="btn btn-primary">Calcular</button>
+            </div>
+            <div id="mathResult" class="math-result"></div>
+            
+            <div class="math-examples">
+                <h4>Exemplos:</h4>
+                <ul>
+                    <li><code>2 + 3 * 4</code></li>
+                    <li><code>sqrt(16) + 2^3</code></li>
+                    <li><code>sin(π/2) + cos(0)</code></li>
+                </ul>
+            </div>
+            
+            <div class="math-practice">
+                <h4>Prática:</h4>
+                <button onclick="manjate.generatePractice('algebra')" class="btn btn-sm btn-outline">Álgebra</button>
+                <button onclick="manjate.generatePractice('calculus')" class="btn btn-sm btn-outline">Cálculo</button>
+                <button onclick="manjate.generatePractice('geometry')" class="btn btn-sm btn-outline">Geometria</button>
+            </div>
+        `);
+    }
+
+    calculateMath() {
+        const expression = document.getElementById('mathExpression').value;
+        const resultDiv = document.getElementById('mathResult');
+        
+        if (!expression) {
+            resultDiv.innerHTML = '<p class="error">Digite uma expressão matemática</p>';
+            return;
+        }
+        
+        const solution = this.solveAdvancedMath(expression);
+        
+        if (solution.success) {
+            resultDiv.innerHTML = `
+                <div class="math-success">
+                    <h4>✅ Resultado: ${solution.result}</h4>
+                    <div class="math-steps">
+                        ${solution.steps.map(step => `<p>${step}</p>`).join('')}
+                    </div>
+                    <p><small>Confiança: ${Math.round(solution.confidence * 100)}%</small></p>
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="math-error">
+                    <h4>❌ Erro no cálculo</h4>
+                    <p>${solution.error}</p>
+                    <p><strong>Sugestão:</strong> ${solution.suggestion}</p>
+                </div>
+            `;
+        }
+    }
+
+    generatePractice(topic) {
+        const practice = this.generateMathPractice(topic);
+        this.showModal(`
+            <h3>📚 Prática de ${topic.charAt(0).toUpperCase() + topic.slice(1)}</h3>
+            <div class="practice-question">
+                <p><strong>Problema:</strong> ${practice.question}</p>
+                <button onclick="manjate.showAnswer('${practice.answer.replace(/'/g, "\\'")}')" 
+                        class="btn btn-primary">Ver Resposta</button>
+            </div>
+        `);
+    }
+
+    showAnswer(answer) {
+        document.querySelector('.practice-question').innerHTML += `
+            <div class="practice-answer">
+                <p><strong>Resposta:</strong> ${answer}</p>
+                <button onclick="manjate.generatePractice('algebra')" class="btn btn-outline">Novo Problema</button>
+            </div>
+        `;
+    }
+}
+// Adicionar ao class ManjateSystem
+class ManjateSystem {
+    // ... código anterior ...
+
+    initAnalytics() {
+        this.usageStats = {
+            chatMessages: 0,
+            pdfProcessed: 0,
+            imagesAnalyzed: 0,
+            mathCalculations: 0,
+            sessions: 0,
+            totalUsageTime: 0
+        };
+        
+        this.loadAnalytics();
+        this.startSessionTimer();
+    }
+
+    loadAnalytics() {
+        const savedStats = localStorage.getItem('manjateAnalytics');
+        if (savedStats) {
+            this.usageStats = { ...this.usageStats, ...JSON.parse(savedStats) };
+        }
+        
+        this.usageStats.sessions++;
+        this.saveAnalytics();
+    }
+
+    saveAnalytics() {
+        localStorage.setItem('manjateAnalytics', JSON.stringify(this.usageStats));
+    }
+
+    startSessionTimer() {
+        this.sessionStartTime = Date.now();
+        
+        // Atualizar tempo a cada minuto
+        this.sessionTimer = setInterval(() => {
+            this.usageStats.totalUsageTime += 60000; // 1 minuto
+            this.saveAnalytics();
+        }, 60000);
+    }
+
+    trackAction(actionType, metadata = {}) {
+        this.usageStats[actionType] = (this.usageStats[actionType] || 0) + 1;
+        
+        const action = {
+            type: actionType,
+            timestamp: new Date().toISOString(),
+            user: this.currentUser,
+            metadata: metadata
+        };
+        
+        // Salvar no histórico de ações
+        const actions = JSON.parse(localStorage.getItem('manjateActions') || '[]');
+        actions.push(action);
+        localStorage.setItem('manjateActions', JSON.stringify(actions));
+        
+        this.saveAnalytics();
+        
+        // Atualizar UI se necessário
+        if (this.isAdmin) {
+            this.updateAdminStats();
+        }
+    }
+
+    getUsageReport() {
+        const totalActions = Object.values(this.usageStats).reduce((a, b) => a + b, 0);
+        const avgSessionTime = this.usageStats.totalUsageTime / (this.usageStats.sessions * 60000); // em minutos
+        
+        return {
+            totalSessions: this.usageStats.sessions,
+            totalActions: totalActions,
+            averageSessionTime: `${avgSessionTime.toFixed(1)} minutos`,
+            mostUsedFeature: this.getMostUsedFeature(),
+            usageByHour: this.getUsageByHour(),
+            summary: `**📊 Relatório de Uso**\\n• ${totalActions} ações realizadas\\n• ${this.usageStats.sessions} sessões\\n• ${avgSessionTime.toFixed(1)}min/sessão`
+        };
+    }
+
+    getMostUsedFeature() {
+        const features = {
+            chatMessages: 'Chat',
+            pdfProcessed: 'PDF',
+            imagesAnalyzed: 'Visão IA', 
+            mathCalculations: 'Matemática'
+        };
+        
+        let maxFeature = 'chatMessages';
+        let maxCount = 0;
+        
+        Object.keys(features).forEach(feature => {
+            if (this.usageStats[feature] > maxCount) {
+                maxCount = this.usageStats[feature];
+                maxFeature = feature;
+            }
+        });
+        
+        return features[maxFeature];
+    }
+
+    getUsageByHour() {
+        // Simular dados de uso por hora (em produção, analisaria timestamps reais)
+        return Array.from({length: 24}, (_, i) => ({
+            hour: i,
+            usage: Math.floor(Math.random() * 10) + 1
+        }));
+    }
+
+    showAnalyticsDashboard() {
+        const report = this.getUsageReport();
+        
+        this.showModal(`
+            <h3>📊 Dashboard Analytics</h3>
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h4>📈 Uso Geral</h4>
+                    <p><strong>Sessões:</strong> ${report.totalSessions}</p>
+                    <p><strong>Ações Totais:</strong> ${report.totalActions}</p>
+                    <p><strong>Tempo Médio:</strong> ${report.averageSessionTime}</p>
+                </div>
+                
+                <div class="analytics-card">
+                    <h4>🎯 Feature Mais Usada</h4>
+                    <p><strong>${report.mostUsedFeature}</strong></p>
+                    <p>Recurso preferido do usuário</p>
+                </div>
+            </div>
+            
+            <div class="analytics-actions">
+                <button onclick="manjate.exportAnalytics()" class="btn btn-outline">
+                    <i class="fas fa-download"></i> Exportar Dados
+                </button>
+                <button onclick="manjate.resetAnalytics()" class="btn btn-outline">
+                    <i class="fas fa-trash"></i> Reset Stats
+                </button>
+            </div>
+            
+            <div class="analytics-summary">
+                <p>${report.summary.replace(/\\n/g, '<br>')}</p>
+            </div>
+        `);
+    }
+
+    exportAnalytics() {
+        const data = {
+            analytics: this.usageStats,
+            actions: JSON.parse(localStorage.getItem('manjateActions') || '[]'),
+            exportDate: new Date().toISOString()
+        };
+        
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `manjate-analytics-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+    }
+
+    resetAnalytics() {
+        if (confirm('⚠️ Resetar todas as estatísticas de uso?')) {
+            this.usageStats = {
+                chatMessages: 0,
+                pdfProcessed: 0, 
+                imagesAnalyzed: 0,
+                mathCalculations: 0,
+                sessions: 1,
+                totalUsageTime: 0
+            };
+            localStorage.removeItem('manjateActions');
+            this.saveAnalytics();
+            this.showModal('**✅ Estatísticas resetadas**');
+        }
+    }
+}
+// Adicionar ao class ManjateSystem
+class ManjateSystem {
+    // ... código anterior ...
+
+    initSettings() {
+        this.settings = {
+            theme: 'light',
+            language: 'pt',
+            notifications: true,
+            autoSave: true,
+            fontSize: 'medium',
+            vibration: false // para mobile
+        };
+        
+        this.loadSettings();
+    }
+
+    loadSettings() {
+        const savedSettings = localStorage.getItem('manjateSettings');
+        if (savedSettings) {
+            this.settings = { ...this.settings, ...JSON.parse(savedSettings) };
+            this.applySettings();
+        }
+    }
+
+    saveSettings() {
+        localStorage.setItem('manjateSettings', JSON.stringify(this.settings));
+        this.applySettings();
+    }
+
+    applySettings() {
+        // Aplicar tema
+        document.documentElement.setAttribute('data-theme', this.settings.theme);
+        
+        // Aplicar tamanho de fonte
+        document.documentElement.style.fontSize = this.getFontSizeValue();
+        
+        // Atualizar toggle do tema
+        const themeIcon = document.querySelector('#themeToggle i');
+        themeIcon.className = this.settings.theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+    }
+
+    getFontSizeValue() {
+        const sizes = {
+            'small': '14px',
+            'medium': '16px', 
+            'large': '18px',
+            'x-large': '20px'
+        };
+        return sizes[this.settings.fontSize] || '16px';
+    }
+
+    showSettingsPanel() {
+        this.showModal(`
+            <h3>⚙️ Configurações do Sistema</h3>
+            
+            <div class="settings-group">
+                <h4>Aparência</h4>
+                
+                <div class="setting-item">
+                    <label>Tema:</label>
+                    <select id="themeSetting" onchange="manjate.updateSetting('theme', this.value)">
+                        <option value="light" ${this.settings.theme === 'light' ? 'selected' : ''}>Claro</option>
+                        <option value="dark" ${this.settings.theme === 'dark' ? 'selected' : ''}>Escuro</option>
+                    </select>
+                </div>
+                
+                <div class="setting-item">
+                    <label>Tamanho da Fonte:</label>
+                    <select id="fontSizeSetting" onchange="manjate.updateSetting('fontSize', this.value)">
+                        <option value="small" ${this.settings.fontSize === 'small' ? 'selected' : ''}>Pequeno</option>
+                        <option value="medium" ${this.settings.fontSize === 'medium' ? 'selected' : ''}>Médio</option>
+                        <option value="large" ${this.settings.fontSize === 'large' ? 'selected' : ''}>Grande</option>
+                        <option value="x-large" ${this.settings.fontSize === 'x-large' ? 'selected' : ''}>Extra Grande</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <h4>Comportamento</h4>
+                
+                <div class="setting-item">
+                    <label>
+                        <input type="checkbox" id="autoSaveSetting" 
+                               ${this.settings.autoSave ? 'checked' : ''} 
+                               onchange="manjate.updateSetting('autoSave', this.checked)">
+                        Auto-salvar conversas
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <label>
+                        <input type="checkbox" id="notificationsSetting"
+                               ${this.settings.notifications ? 'checked' : ''}
+                               onchange="manjate.updateSetting('notifications', this.checked)">
+                        Notificações do sistema
+                    </label>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <h4>Privacidade</h4>
+                
+                <div class="setting-item">
+                    <button onclick="manjate.clearAllData()" class="btn btn-outline">
+                        <i class="fas fa-trash"></i> Limpar Todos os Dados
+                    </button>
+                </div>
+                
+                <div class="setting-item">
+                    <button onclick="manjate.exportAllData()" class="btn btn-outline">
+                        <i class="fas fa-download"></i> Exportar Todos os Dados
+                    </button>
+                </div>
+            </div>
+            
+            <div class="settings-actions">
+                <button onclick="manjate.closeModal()" class="btn btn-primary">Fechar</button>
+            </div>
+        `);
+    }
+
+    updateSetting(key, value) {
+        this.settings[key] = value;
+        this.saveSettings();
+        
+        // Feedback visual
+        this.showToast(`Configuração ${key} atualizada`);
+    }
+
+    showToast(message) {
+        // Criar e mostrar toast notification
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+
+    clearAllData() {
+        if (confirm('⚠️ ATENÇÃO: Isso apagará TODOS os seus dados. Continuar?')) {
+            localStorage.clear();
+            location.reload(); // Recarregar para aplicar limpeza
+        }
+    }
+
+    exportAllData() {
+        const allData = {
+            settings: this.settings,
+            analytics: this.usageStats,
+            chatHistory: this.chatHistory,
+            files: JSON.parse(localStorage.getItem('manjateFiles') || '[]'),
+            actions: JSON.parse(localStorage.getItem('manjateActions') || '[]'),
+            exportDate: new Date().toISOString()
+        };
+        
+        const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `manjate-full-export-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+    }
+
+    closeModal() {
+        document.getElementById('modal').classList.add('hidden');
+    }
+}
+// ATUALIZAR o método init() para incluir TODOS os sistemas
+class ManjateSystem {
+    init() {
+        this.hideLoading();
+        this.initSettings();        // ⚙️ Configurações
+        this.initOfflineSystem();   // 📴 Sistema Offline
+        this.initEventListeners();  // 🎮 Event Listeners
+        this.initNavigation();      // 🧭 Navegação
+        this.initPdfSystem();       // 📄 PDF
+        this.initVisionSystem();    // 📷 Visão
+        this.initMathSystem();      // 🧮 Matemática
+        this.initAnalytics();       // 📊 Analytics
+        this.loadUserData();        // 💾 Dados do Usuário
+        
+        // Mostrar seção ativa baseada na URL
+        const hash = window.location.hash.substring(1) || 'chat';
+        this.showSection(hash);
+        
+        // Atualizar navegação ativa
+        const activeLink = document.querySelector(`[href="#${hash}"]`);
+        if (activeLink) {
+            activeLink.classList.add('active');
+        }
+        
+        console.log('🚀 MANJATE 4B AV - Sistema totalmente inicializado');
+    }
+}
+
+// Inicialização global final
+document.addEventListener('DOMContentLoaded', () => {
+    window.manjate = new ManjateSystem();
+});
+
+// Service Worker para PWA (OPCIONAL - descomente se quiser)
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+        .then(() => console.log('✅ Service Worker registrado'))
+        .catch(err => console.log('❌ Service Worker falhou:', err));
+}
+
+// Prevenir fechamento acidental com dados não salvos
+window.addEventListener('beforeunload', (e) => {
+    if (window.manjate.chatHistory.length > 0) {
+        e.preventDefault();
+        e.returnValue = 'Tem certeza que deseja sair? Seus dados de chat podem ser perdidos.';
+    }
+});

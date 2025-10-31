@@ -1,0 +1,329 @@
+﻿<!DOCTYPE html>
+<html lang="pt">
+<head>
+<!-- Adicionar no <head> do index.html -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a73e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MANJATE">
+<link rel="apple-touch-icon" href="icons/icon-152x152.png">
+
+<!-- Script de registro do Service Worker -->
+<script>
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js')
+      .then(registration => {
+        console.log('SW registered: ', registration);
+      })
+      .catch(registrationError => {
+        console.log('SW registration failed: ', registrationError);
+      });
+  });
+}
+
+// Instalação da PWA
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  
+  // Mostrar botão de instalação
+  showInstallPromotion();
+});
+
+function showInstallPromotion() {
+  const installBtn = document.createElement('button');
+  installBtn.textContent = '📱 Instalar MANJATE';
+  installBtn.style.cssText = `
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a73e8;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-weight: bold;
+    z-index: 1000;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  `;
+  
+  installBtn.onclick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installBtn.remove();
+    }
+    deferredPrompt = null;
+  };
+  
+  document.body.appendChild(installBtn);
+  
+  // Auto-remover após 10 segundos
+  setTimeout(() => installBtn.remove(), 10000);
+}
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANJATE 4B AV - Sistema Híbrido</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- LOADING SCREEN -->
+    <div id="loading" class="loading-screen">
+        <div class="loading-content">
+            <div class="manjate-logo">🔥 MANJATE 4B AV</div>
+            <div class="loading-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+            <p>Inicializando sistema híbrido...</p>
+        </div>
+    </div>
+
+    <!-- MAIN APP (inicialmente hidden) -->
+    <div id="app" class="app-container hidden">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-left">
+                <button id="menuToggle" class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>MANJATE 4B AV</h1>
+            </div>
+            <div class="header-right">
+                <span id="userStatus" class="user-status">Frederico Cumbe</span>
+                <button id="themeToggle" class="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- SIDEBAR -->
+        <nav id="sidebar" class="sidebar">
+            <div class="nav-section">
+                <h3>Núcleo Principal</h3>
+                <ul>
+                    <li><a href="#chat" class="nav-link active"><i class="fas fa-comment"></i> Chat Educativo</a></li>
+                    <li><a href="#pdf" class="nav-link"><i class="fas fa-file-pdf"></i> Processar PDF</a></li>
+                    <li><a href="#vision" class="nav-link"><i class="fas fa-camera"></i> Visão IA</a></li>
+                    <li><a href="#math" class="nav-link"><i class="fas fa-calculator"></i> Solver Matemático</a></li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Administração</h3>
+                <ul>
+                    <li><a href="#admin" class="nav-link"><i class="fas fa-shield-alt"></i> Painel Admin</a></li>
+                    <li><a href="#analytics" class="nav-link"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                    <li><a href="#settings" class="nav-link"><i class="fas fa-cogs"></i> Configurações</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- CHAT SECTION -->
+            <section id="chat" class="content-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-comment"></i> Chat Educativo</h2>
+                    <div class="section-actions">
+                        <button id="clearChat" class="btn btn-outline">
+                            <i class="fas fa-trash"></i> Limpar
+                        </button>
+                        <button id="exportChat" class="btn btn-outline">
+                            <i class="fas fa-download"></i> Exportar
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="chat-container">
+                    <div id="chatMessages" class="chat-messages">
+                        <div class="message bot-message">
+                            <div class="message-avatar">M</div>
+                            <div class="message-content">
+                                <div class="message-header">
+                                    <strong>MANJATE 4B AV</strong>
+                                    <span class="message-time">Agora</span>
+                                </div>
+                                <p>Sistema híbrido ativado. Pronto para processamento multimodal.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <div class="input-actions">
+                            <button id="attachFile" class="btn-icon" title="Anexar arquivo">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <button id="voiceInput" class="btn-icon" title="Entrada por voz">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                        <textarea id="chatInput" placeholder="Digite sua mensagem ou comando..." rows="1"></textarea>
+                        <button id="sendMessage" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PDF PROCESSING SECTION -->
+            <section id="pdf" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-file-pdf"></i> Processamento de PDF</h2>
+                </div>
+                
+                <div class="upload-area" id="pdfUploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Arraste PDFs aqui ou clique para selecionar</h3>
+                    <p>Suporte para múltiplos arquivos • Máx. 10MB cada</p>
+                    <input type="file" id="pdfFileInput" accept=".pdf" multiple hidden>
+                    <button class="btn btn-primary" onclick="document.getElementById('pdfFileInput').click()">
+                        Selecionar Arquivos
+                    </button>
+                </div>
+                
+                <div id="pdfProcessing" class="processing-section hidden">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="pdfProgress"></div>
+                    </div>
+                    <p id="pdfStatus">Processando...</p>
+                </div>
+                
+                <div id="pdfResults" class="results-section hidden">
+                    <h4>Documentos Processados</h4>
+                    <div id="pdfList" class="documents-list"></div>
+                </div>
+            </section>
+
+            <!-- VISION SECTION -->
+            <section id="vision" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-camera"></i> Visão IA - Google Lens Like</h2>
+                </div>
+                
+                <div class="vision-container">
+                    <div class="camera-preview" id="cameraPreview">
+                        <video id="cameraFeed" autoplay playsinline hidden></video>
+                        <canvas id="cameraCanvas" hidden></canvas>
+                        <div id="cameraPlaceholder" class="camera-placeholder">
+                            <i class="fas fa-camera"></i>
+                            <p>Clique para ativar a câmera</p>
+                        </div>
+                    </div>
+                    
+                    <div class="camera-controls">
+                        <button id="startCamera" class="btn btn-primary">
+                            <i class="fas fa-camera"></i> Ativar Câmera
+                        </button>
+                        <button id="captureImage" class="btn btn-success hidden">
+                            <i class="fas fa-camera-retro"></i> Capturar
+                        </button>
+                        <button id="uploadImage" class="btn btn-outline">
+                            <i class="fas fa-upload"></i> Upload
+                        </button>
+                    </div>
+                    
+                    <div id="visionResults" class="vision-results hidden">
+                        <h4>Análise da Imagem</h4>
+                        <div id="visionOutput" class="vision-output"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN SECTION -->
+            <section id="admin" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-shield-alt"></i> Painel de Administração</h2>
+                </div>
+                
+                <div id="adminLogin" class="admin-login">
+                    <div class="login-form">
+                        <h3>Acesso Restrito</h3>
+                        <div class="input-group">
+                            <label>Usuário:</label>
+                            <input type="text" id="adminUser" value="FREDERICO CUMBE" readonly>
+                        </div>
+                        <div class="input-group">
+                            <label>Senha:</label>
+                            <input type="password" id="adminPass" placeholder="Digite a senha">
+                        </div>
+                        <button id="adminLoginBtn" class="btn btn-primary">Entrar</button>
+                    </div>
+                </div>
+                
+                <div id="adminPanel" class="admin-panel hidden">
+                    <div class="admin-widgets">
+                        <div class="widget">
+                            <h4>Estatísticas do Sistema</h4>
+                            <div class="widget-content">
+                                <div class="stat">
+                                    <span class="stat-value" id="totalUsers">1</span>
+                                    <span class="stat-label">Usuários</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-value" id="totalFiles">0</span>
+                                    <span class="stat-label">Arquivos</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-value" id="totalQueries">0</span>
+                                    <span class="stat-label">Consultas</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="widget">
+                            <h4>Ações Rápidas</h4>
+                            <div class="widget-actions">
+                                <button class="btn btn-sm btn-outline" onclick="backupSystem()">
+                                    <i class="fas fa-download"></i> Backup
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="clearCache()">
+                                    <i class="fas fa-broom"></i> Limpar Cache
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="exportLogs()">
+                                    <i class="fas fa-file-export"></i> Logs
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-section">
+                        <h4>Gestão de Usuários</h4>
+                        <div class="user-management">
+                            <button class="btn btn-primary" onclick="addUser()">
+                                <i class="fas fa-plus"></i> Adicionar Usuário
+                            </button>
+                            <div id="usersList" class="users-list">
+                                <!-- Users will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
